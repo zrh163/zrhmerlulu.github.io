@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gideon v. Wainwright - Knowledge Base</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1a365d;
+            --accent-amber: #d69e2e;
+            --text-dark: #2d3748;
+            --bg-light: #fafafa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .legal-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(26, 54, 93, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .legal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(26, 54, 93, 0.15);
+        }
+        
+        .term-card {
+            perspective: 1000px;
+            height: 220px;
+        }
+        
+        .term-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        
+        .term-card:hover .term-card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .term-card-front, .term-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        .term-card-back {
+            transform: rotateY(180deg);
+            background: var(--primary-blue);
+            color: white;
+        }
+        
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(26, 54, 93, 0.1);
+            z-index: 1000;
+        }
+        
+        .scroll-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-amber));
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-amber);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* Search Bar Styles */
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 20px 12px 40px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+            outline: none;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #718096;
+        }
+        
+        /* Tab Styles */
+        .tab-button {
+            padding: 10px 20px;
+            border-radius: 8px 8px 0 0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .tab-button.active {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Progress Tracker Styles */
+        .progress-container {
+            background-color: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-amber));
+            border-radius: 10px;
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--primary-blue);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Scroll Progress Indicator -->
+    <div class="scroll-indicator">
+        <div class="scroll-progress" id="scrollProgress"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md border-b border-gray-200 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-900 to-amber-600 rounded-full"></div>
+                    <span class="text-xl font-semibold text-gray-900" data-en="Gideon v. Wainwright" data-zh="吉迪恩诉温赖特案">Gideon v. Wainwright</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-blue-900" data-en="Home" data-zh="首页">Home</a>
+                    <a href="index.html#designer" class="nav-link text-gray-700 hover:text-blue-900" data-en="Designer" data-zh="设计者">Designer</a>
+                    <a href="case-details.html" class="nav-link text-gray-700 hover:text-blue-900" data-en="Case Details" data-zh="案例详情">Case Details</a>
+                    <a href="knowledge-base.html" class="nav-link text-gray-700 hover:text-blue-900" data-en="Knowledge Base" data-zh="知识库">Knowledge Base</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="langToggle" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">
+                        EN / 中文
+                    </button>
+                    <button id="mobileMenu" class="md:hidden p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="hero-title text-4xl md:text-5xl font-bold mb-6" data-en="Bilingual Knowledge Base" data-zh="双语知识库">Bilingual Knowledge Base</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto" data-en="Legal terms, phrases and sentence patterns with Chinese translations" data-zh="法律术语、短语和句型及其中文翻译">
+                    Legal terms, phrases and sentence patterns with Chinese translations
+                </p>
+                
+                <!-- Search Bar -->
+                <div class="mt-10 search-container">
+                    <div class="search-icon">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search terms, phrases or examples..." data-en-placeholder="Search terms, phrases or examples..." data-zh-placeholder="搜索术语、短语或示例...">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Knowledge Base Content -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Tabs Navigation -->
+            <div class="flex flex-wrap justify-center mb-10 border-b border-gray-200">
+                <button class="tab-button active" data-tab="terms">
+                    <span data-en="Legal Terms" data-zh="法律术语">Legal Terms</span>
+                </button>
+                <button class="tab-button" data-tab="phrases">
+                    <span data-en="Key Phrases" data-zh="重要短语">Key Phrases</span>
+                </button>
+                <button class="tab-button" data-tab="sentences">
+                    <span data-en="Sentence Patterns" data-zh="典型句型">Sentence Patterns</span>
+                </button>
+            </div>
+            
+            <!-- Tabs Content -->
+            <div class="tab-content-container">
+                <!-- Legal Terms Tab -->
+                <div id="terms-tab" class="tab-content active">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4" data-en="Important Legal Terms (20)" data-zh="重要法律术语（20个）">Important Legal Terms (20)</h2>
+                        <p class="text-gray-600" data-en="Common legal terms with Chinese translations and contextual examples from the case." data-zh="常见法律术语及其中文翻译和案例中的语境示例。">
+                            Common legal terms with Chinese translations and contextual examples from the case.
+                        </p>
+                    </div>
+                    
+                    <!-- Terms Grid -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10" id="terms-grid">
+                        <!-- Term 1 -->
+                        <div class="term-card" data-term="Habeas corpus petition" data-translation="人身保护令申请">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Habeas corpus petition</h3>
+                                    <p class="text-sm text-gray-600 mt-2">人身保护令申请</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">人身保护令申请</h3>
+                                    <p class="text-sm mb-2">Legal writ challenging the legality of detention or imprisonment</p>
+                                    <p class="text-xs italic">Gideon filed a habeas corpus petition attacking his conviction and sentence.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 2 -->
+                        <div class="term-card" data-term="Indigent defendant" data-translation="贫困被告人">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Indigent defendant</h3>
+                                    <p class="text-sm text-gray-600 mt-2">贫困被告人</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">贫困被告人</h3>
+                                    <p class="text-sm mb-2">A defendant who lacks the financial means to afford legal representation</p>
+                                    <p class="text-xs italic">The court refused to appoint counsel for the indigent defendant Gideon.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 3 -->
+                        <div class="term-card" data-term="Capital offense" data-translation="死刑犯罪">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Capital offense</h3>
+                                    <p class="text-sm text-gray-600 mt-2">死刑犯罪</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">死刑犯罪</h3>
+                                    <p class="text-sm mb-2">A crime punishable by death</p>
+                                    <p class="text-xs italic">Florida law only allowed counsel appointment for defendants charged with capital offenses.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 4 -->
+                        <div class="term-card" data-term="Felony" data-translation="重罪">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Felony</h3>
+                                    <p class="text-sm text-gray-600 mt-2">重罪</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">重罪</h3>
+                                    <p class="text-sm mb-2">A serious criminal offense punishable by more than one year in prison</p>
+                                    <p class="text-xs italic">Breaking and entering a poolroom with intent to commit a misdemeanor is a felony under Florida law.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 5 -->
+                        <div class="term-card" data-term="Misdemeanor" data-translation="轻罪">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Misdemeanor</h3>
+                                    <p class="text-sm text-gray-600 mt-2">轻罪</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">轻罪</h3>
+                                    <p class="text-sm mb-2">A less serious crime punishable by fine or short imprisonment</p>
+                                    <p class="text-xs italic">Gideon was charged with breaking and entering with intent to commit a misdemeanor.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 6 -->
+                        <div class="term-card" data-term="Due Process Clause" data-translation="正当程序条款">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Due Process Clause</h3>
+                                    <p class="text-sm text-gray-600 mt-2">正当程序条款</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">正当程序条款</h3>
+                                    <p class="text-sm mb-2">Clause in the 14th Amendment requiring fair procedures before depriving life, liberty, or property</p>
+                                    <p class="text-xs italic">The Fourteenth Amendment's Due Process Clause makes the Sixth Amendment's right to counsel applicable to states.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 7 -->
+                        <div class="term-card" data-term="Sixth Amendment" data-translation="第六修正案">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Sixth Amendment</h3>
+                                    <p class="text-sm text-gray-600 mt-2">第六修正案</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">第六修正案</h3>
+                                    <p class="text-sm mb-2">Amendment to the U.S. Constitution guaranteeing rights in criminal prosecutions</p>
+                                    <p class="text-xs italic">The Sixth Amendment guarantees the right to counsel for criminal defendants.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 8 -->
+                        <div class="term-card" data-term="Fourteenth Amendment" data-translation="第十四修正案">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Fourteenth Amendment</h3>
+                                    <p class="text-sm text-gray-600 mt-2">第十四修正案</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">第十四修正案</h3>
+                                    <p class="text-sm mb-2">Amendment to the U.S. Constitution applying federal rights to states</p>
+                                    <p class="text-xs italic">The Fourteenth Amendment applies fundamental Bill of Rights guarantees to the states.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 9 -->
+                        <div class="term-card" data-term="Certiorari" data-translation="调卷令">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Certiorari</h3>
+                                    <p class="text-sm text-gray-600 mt-2">调卷令</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">调卷令</h3>
+                                    <p class="text-sm mb-2">Discretionary review by a higher court of a lower court's decision</p>
+                                    <p class="text-xs italic">The U.S. Supreme Court granted certiorari to review Gideon's case.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 10 -->
+                        <div class="term-card" data-term="Amicus curiae" data-translation="法庭之友">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Amicus curiae</h3>
+                                    <p class="text-sm text-gray-600 mt-2">法庭之友</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">法庭之友</h3>
+                                    <p class="text-sm mb-2">A person or organization not party to a case who offers information to the court</p>
+                                    <p class="text-xs italic">The American Civil Liberties Union filed a brief as amicus curiae urging reversal.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 11 -->
+                        <div class="term-card" data-term="Majority opinion" data-translation="多数意见">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Majority opinion</h3>
+                                    <p class="text-sm text-gray-600 mt-2">多数意见</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">多数意见</h3>
+                                    <p class="text-sm mb-2">The opinion of the majority of judges deciding a case</p>
+                                    <p class="text-xs italic">Mr. Justice Black delivered the majority opinion of the Court.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 12 -->
+                        <div class="term-card" data-term="Concurring opinion" data-translation="协同意见">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Concurring opinion</h3>
+                                    <p class="text-sm text-gray-600 mt-2">协同意见</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">协同意见</h3>
+                                    <p class="text-sm mb-2">An opinion agreeing with the majority decision but offering different reasoning</p>
+                                    <p class="text-xs italic">Mr. Justice Clark filed a concurring opinion in the result.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 13 -->
+                        <div class="term-card" data-term="Overrule" data-translation="推翻（先例）">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Overrule</h3>
+                                    <p class="text-sm text-gray-600 mt-2">推翻（先例）</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">推翻（先例）</h3>
+                                    <p class="text-sm mb-2">To reverse or set aside a previous court decision</p>
+                                    <p class="text-xs italic">The Supreme Court overruled <span class="italic">Betts v. Brady</span> in <span class="italic">Gideon v. Wainwright</span>.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 14 -->
+                        <div class="term-card" data-term="Precedent" data-translation="先例">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Precedent</h3>
+                                    <p class="text-sm text-gray-600 mt-2">先例</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">先例</h3>
+                                    <p class="text-sm mb-2">A legal decision that serves as a rule for future similar cases</p>
+                                    <p class="text-xs italic"><span class="italic">Betts v. Brady</span> was a prior precedent that dealt with the right to counsel.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 15 -->
+                        <div class="term-card" data-term="Adversary system" data-translation="对抗制">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Adversary system</h3>
+                                    <p class="text-sm text-gray-600 mt-2">对抗制</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">对抗制</h3>
+                                    <p class="text-sm mb-2">Legal system where opposing parties present their cases before a neutral judge</p>
+                                    <p class="text-xs italic">In the adversary system of criminal justice, indigent defendants need counsel to ensure a fair trial.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 16 -->
+                        <div class="term-card" data-term="Jury verdict" data-translation="陪审团裁决">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Jury verdict</h3>
+                                    <p class="text-sm text-gray-600 mt-2">陪审团裁决</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">陪审团裁决</h3>
+                                    <p class="text-sm mb-2">The decision made by a jury in a legal case</p>
+                                    <p class="text-xs italic">The jury returned a verdict of guilty against Gideon.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 17 -->
+                        <div class="term-card" data-term="Cross-examine" data-translation="交叉询问">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Cross-examine</h3>
+                                    <p class="text-sm text-gray-600 mt-2">交叉询问</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">交叉询问</h3>
+                                    <p class="text-sm mb-2">To question a witness called by the opposing party</p>
+                                    <p class="text-xs italic">Gideon cross-examined the State's witnesses during his defense.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 18 -->
+                        <div class="term-card" data-term="Vacate a conviction" data-translation="撤销定罪">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Vacate a conviction</h3>
+                                    <p class="text-sm text-gray-600 mt-2">撤销定罪</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">撤销定罪</h3>
+                                    <p class="text-sm mb-2">To set aside or annul a criminal conviction</p>
+                                    <p class="text-xs italic">The Supreme Court vacated Gideon's conviction and ordered a new trial.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 19 -->
+                        <div class="term-card" data-term="Bill of Rights" data-translation="权利法案">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Bill of Rights</h3>
+                                    <p class="text-sm text-gray-600 mt-2">权利法案</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">权利法案</h3>
+                                    <p class="text-sm mb-2">The first ten amendments to the U.S. Constitution</p>
+                                    <p class="text-xs italic">Gideon claimed his rights under the Bill of Rights were violated.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Term 20 -->
+                        <div class="term-card" data-term="Fundamental right" data-translation="基本权利">
+                            <div class="term-card-inner">
+                                <div class="term-card-front bg-gray-100">
+                                    <h3 class="text-lg font-semibold text-gray-900">Fundamental right</h3>
+                                    <p class="text-sm text-gray-600 mt-2">基本权利</p>
+                                    <div class="mt-4 text-xs text-gray-500">Hover to learn more</div>
+                                </div>
+                                <div class="term-card-back">
+                                    <h3 class="text-lg font-semibold mb-2">基本权利</h3>
+                                    <p class="text-sm mb-2">Rights essential to fair process and justice</p>
+                                    <p class="text-xs italic">The right to counsel is a fundamental right essential to a fair trial.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- No Results Message -->
+                    <div id="terms-no-results" class="hidden text-center py-10">
+                        <p class="text-gray-600 text-lg" data-en="No terms found matching your search." data-zh="没有找到匹配您搜索的术语。">No terms found matching your search.</p>
+                    </div>
+                </div>
+                
+                <!-- Key Phrases Tab -->
+                <div id="phrases-tab" class="tab-content">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4" data-en="Important Phrases (10)" data-zh="重要短语（10个）">Important Phrases (10)</h2>
+                        <p class="text-gray-600" data-en="Common legal phrases with Chinese translations and contextual examples from the case." data-zh="常见法律短语及其中文翻译和案例中的语境示例。">
+                            Common legal phrases with Chinese translations and contextual examples from the case.
+                        </p>
+                    </div>
+                    
+                    <!-- Phrases Table -->
+                    <div class="overflow-x-auto mb-10">
+                        <table class="min-w-full bg-white rounded-lg overflow-hidden" id="phrases-table">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="py-3 px-4 text-left" data-en="English Phrase" data-zh="英文短语">English Phrase</th>
+                                    <th class="py-3 px-4 text-left" data-en="Chinese Translation" data-zh="中文释义">Chinese Translation</th>
+                                    <th class="py-3 px-4 text-left" data-en="Contextual Example" data-zh="案例语境示例">Contextual Example</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Appoint counsel">
+                                    <td class="py-3 px-4 font-medium">Appoint counsel</td>
+                                    <td class="py-3 px-4">指定律师</td>
+                                    <td class="py-3 px-4 text-gray-600">The trial court refused to appoint counsel for Gideon.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Challenge a conviction">
+                                    <td class="py-3 px-4 font-medium">Challenge a conviction</td>
+                                    <td class="py-3 px-4">对定罪提出异议</td>
+                                    <td class="py-3 px-4 text-gray-600">Gideon challenged his conviction via a habeas corpus petition.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Conduct one's own defense">
+                                    <td class="py-3 px-4 font-medium">Conduct one's own defense</td>
+                                    <td class="py-3 px-4">自行辩护</td>
+                                    <td class="py-3 px-4 text-gray-600">Gideon conducted his own defense as a layman.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Decline to testify">
+                                    <td class="py-3 px-4 font-medium">Decline to testify</td>
+                                    <td class="py-3 px-4">拒绝作证</td>
+                                    <td class="py-3 px-4 text-gray-600">Gideon declined to testify himself during the trial.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Urge reversal">
+                                    <td class="py-3 px-4 font-medium">Urge reversal</td>
+                                    <td class="py-3 px-4">主张撤销原判</td>
+                                    <td class="py-3 px-4 text-gray-600">The ACLU argued as amicus curiae urging reversal.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Urge affirmance">
+                                    <td class="py-3 px-4 font-medium">Urge affirmance</td>
+                                    <td class="py-3 px-4">主张维持原判</td>
+                                    <td class="py-3 px-4 text-gray-600">The State of Alabama urged affirmance of Gideon's conviction.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="File a brief">
+                                    <td class="py-3 px-4 font-medium">File a brief</td>
+                                    <td class="py-3 px-4">提交法律意见书</td>
+                                    <td class="py-3 px-4 text-gray-600">Both sides filed briefs discussing whether to overrule <span class="italic">Betts v. Brady</span>.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Deny relief">
+                                    <td class="py-3 px-4 font-medium">Deny relief</td>
+                                    <td class="py-3 px-4">拒绝救济</td>
+                                    <td class="py-3 px-4 text-gray-600">The Florida Supreme Court denied all relief to Gideon.</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-phrase="Hold a right applicable to states">
+                                    <td class="py-3 px-4 font-medium">Hold a right applicable to states</td>
+                                    <td class="py-3 px-4">认定某权利适用于各州</td>
+                                    <td class="py-3 px-4 text-gray-600">The Court held the Sixth Amendment's right to counsel applicable to states.</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50" data-phrase="Embrace fundamental principles">
+                                    <td class="py-3 px-4 font-medium">Embrace fundamental principles</td>
+                                    <td class="py-3 px-4">包含基本原则</td>
+                                    <td class="py-3 px-4 text-gray-600">The Fourteenth Amendment embraces fundamental principles of liberty.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- No Results Message -->
+                    <div id="phrases-no-results" class="hidden text-center py-10">
+                        <p class="text-gray-600 text-lg" data-en="No phrases found matching your search." data-zh="没有找到匹配您搜索的短语。">No phrases found matching your search.</p>
+                    </div>
+                </div>
+                
+                <!-- Sentence Patterns Tab -->
+                <div id="sentences-tab" class="tab-content">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4" data-en="Typical Sentence Patterns (5)" data-zh="典型句型（5个）">Typical Sentence Patterns (5)</h2>
+                        <p class="text-gray-600" data-en="Common legal sentence structures with Chinese translations, examples, and learning points." data-zh="常见法律句型结构及其中文翻译、示例和学习要点。">
+                            Common legal sentence structures with Chinese translations, examples, and learning points.
+                        </p>
+                    </div>
+                    
+                    <!-- Sentences Table -->
+                    <div class="overflow-x-auto mb-10">
+                        <table class="min-w-full bg-white rounded-lg overflow-hidden" id="sentences-table">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="py-3 px-4 text-left" data-en="English Pattern" data-zh="英文句型">English Pattern</th>
+                                    <th class="py-3 px-4 text-left" data-en="Chinese Translation" data-zh="中文释义">Chinese Translation</th>
+                                    <th class="py-3 px-4 text-left" data-en="Example" data-zh="案例示例">Example</th>
+                                    <th class="py-3 px-4 text-left" data-en="Learning Points" data-zh="学习要点">Learning Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b hover:bg-gray-50" data-sentence="[Court] held that [legal rule], thereby [legal consequence]">
+                                    <td class="py-3 px-4 font-medium">[Court] held that [legal rule], thereby [legal consequence].</td>
+                                    <td class="py-3 px-4">[法院]认为[法律规则]，因此产生[法律后果]。</td>
+                                    <td class="py-3 px-4 text-gray-600">The Supreme Court held that the Sixth Amendment's right to counsel is fundamental, thereby making it applicable to states via the Fourteenth Amendment.</td>
+                                    <td class="py-3 px-4 text-gray-600">用于表述法院的核心裁判规则及直接法律后果，是判决书"holding"部分的核心句型</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-sentence="[Petitioner] challenged [judgment] on the ground that [legal claim]">
+                                    <td class="py-3 px-4 font-medium">[Petitioner] challenged [judgment] on the ground that [legal claim].</td>
+                                    <td class="py-3 px-4">[申请人]以[法律主张]为依据，对[判决]提出异议。</td>
+                                    <td class="py-3 px-4 text-gray-600">Gideon challenged his conviction and sentence on the ground that the trial court's refusal to appoint counsel denied his constitutional rights.</td>
+                                    <td class="py-3 px-4 text-gray-600">用于描述当事人提出异议的对象与法律依据，"on the ground that"后需明确具体的法律理由</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-sentence="[Precedent] is overruled because it conflicts with [fundamental principle/precedent]">
+                                    <td class="py-3 px-4 font-medium">[Precedent] is overruled because it conflicts with [fundamental principle/precedent].</td>
+                                    <td class="py-3 px-4">[先例]因与[基本原则/先例]冲突而被推翻。</td>
+                                    <td class="py-3 px-4 text-gray-600"><span class="italic">Betts v. Brady</span> is overruled because it conflicts with fundamental constitutional principles and the holding in <span class="italic">Powell v. Alabama</span>.</td>
+                                    <td class="py-3 px-4 text-gray-600">用于表述法院推翻先例的理由，需清晰说明"被推翻的先例"与"冲突的依据"</td>
+                                </tr>
+                                <tr class="border-b hover:bg-gray-50" data-sentence="[Amicus curiae] filed a brief urging [court action] on the basis of [legal argument]">
+                                    <td class="py-3 px-4 font-medium">[Amicus curiae] filed a brief urging [court action] on the basis of [legal argument].</td>
+                                    <td class="py-3 px-4">[法庭之友]基于[法律论点]提交意见书，主张[法院采取的行动]。</td>
+                                    <td class="py-3 px-4 text-gray-600">The American Civil Liberties Union filed a brief urging reversal on the basis that indigent defendants need counsel to ensure a fair trial.</td>
+                                    <td class="py-3 px-4 text-gray-600">用于描述法庭之友的参与方式与主张，"urging"后接具体的法院行动</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50" data-sentence="The [Amendment] incorporates [right] into the Due Process Clause, making it binding on [states/federal government]">
+                                    <td class="py-3 px-4 font-medium">The [Amendment] incorporates [right] into the Due Process Clause, making it binding on [states/federal government].</td>
+                                    <td class="py-3 px-4">[修正案]将[权利]纳入正当程序条款，使其对[各州/联邦政府]具有约束力。</td>
+                                    <td class="py-3 px-4 text-gray-600">The Sixth Amendment incorporates the right to counsel into the Due Process Clause of the Fourteenth Amendment, making it binding on state courts.</td>
+                                    <td class="py-3 px-4 text-gray-600">用于解释"权利 incorporation（纳入）"的宪法逻辑，是理解"联邦权利适用于各州"的核心句型</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- No Results Message -->
+                    <div id="sentences-no-results" class="hidden text-center py-10">
+                        <p class="text-gray-600 text-lg" data-en="No sentence patterns found matching your search." data-zh="没有找到匹配您搜索的句型。">No sentence patterns found matching your search.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Progress Tracking -->
+            <div class="mt-16 bg-gray-50 rounded-xl p-8 shadow-sm">
+                <h3 class="text-xl font-semibold text-gray-900 mb-6" data-en="Learning Progress Tracking" data-zh="学习进度追踪">Learning Progress Tracking</h3>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-lg p-6 shadow-sm">
+                        <h4 class="text-lg font-medium text-gray-900 mb-4" data-en="Terms Mastery" data-zh="术语掌握">Terms Mastery</h4>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="termsProgress"></div>
+                        </div>
+                        <div class="flex justify-between mt-2">
+                            <span class="text-sm text-gray-600" id="termsProgressText">0/20 terms</span>
+                            <span class="text-sm font-medium text-gray-900" id="termsProgressPercentage">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg p-6 shadow-sm">
+                        <h4 class="text-lg font-medium text-gray-900 mb-4" data-en="Phrases Mastery" data-zh="短语掌握">Phrases Mastery</h4>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="phrasesProgress"></div>
+                        </div>
+                        <div class="flex justify-between mt-2">
+                            <span class="text-sm text-gray-600" id="phrasesProgressText">0/10 phrases</span>
+                            <span class="text-sm font-medium text-gray-900" id="phrasesProgressPercentage">0%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg p-6 shadow-sm">
+                        <h4 class="text-lg font-medium text-gray-900 mb-4" data-en="Sentences Mastery" data-zh="句型掌握">Sentences Mastery</h4>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="sentencesProgress"></div>
+                        </div>
+                        <div class="flex justify-between mt-2">
+                            <span class="text-sm text-gray-600" id="sentencesProgressText">0/5 sentences</span>
+                            <span class="text-sm font-medium text-gray-900" id="sentencesProgressPercentage">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button id="resetProgress" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-all">
+                        <span data-en="Reset Progress" data-zh="重置进度">Reset Progress</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <div class="mt-16 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <a href="case-details.html" class="inline-flex items-center px-6 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-all">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    <span data-en="Back to Case Details" data-zh="返回案例详情">Back to Case Details</span>
+                </a>
+                
+                <a href="index.html" class="inline-flex items-center px-6 py-3 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-all">
+                    <span data-en="Return to Home" data-zh="返回首页">Return to Home</span>
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex items-center justify-center space-x-2 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-amber-500 rounded-full"></div>
+                <span class="text-xl font-semibold">Gideon v. Wainwright</span>
+            </div>
+            <p class="text-gray-400 mb-4" data-en="Educational resource for the landmark Supreme Court case establishing the right to counsel" data-zh="为确立律师权的里程碑式最高法院案例提供教育资源">
+                Educational resource for the landmark Supreme Court case establishing the right to counsel
+            </p>
+            <p class="text-sm text-gray-500" data-en="© 2024 Legal Education Project. Created for educational purposes." data-zh="© 2024 法律教育项目。为教育目的而创建。">
+                © 2024 Legal Education Project. Created for educational purposes.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Language toggle functionality
+        document.getElementById('langToggle').addEventListener('click', function() {
+            const currentLang = document.documentElement.lang;
+            const targetLang = currentLang === 'en' ? 'zh' : 'en';
+            
+            document.documentElement.lang = targetLang;
+            
+            // Update all elements with data-en and data-zh attributes
+            document.querySelectorAll('[data-en][data-zh]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${targetLang}`);
+            });
+            
+            // Update search input placeholder
+            const searchInput = document.getElementById('searchInput');
+            searchInput.placeholder = searchInput.getAttribute(`data-${targetLang}-placeholder`);
+            
+            // Update language toggle text
+            this.textContent = targetLang === 'en' ? 'EN / 中文' : '中文 / EN';
+            
+            // Save language preference to localStorage
+            localStorage.setItem('preferredLanguage', targetLang);
+        });
+        
+        // Load preferred language from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const preferredLang = localStorage.getItem('preferredLanguage') || 'en';
+            document.documentElement.lang = preferredLang;
+            
+            // Update all elements with data-en and data-zh attributes
+            document.querySelectorAll('[data-en][data-zh]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${preferredLang}`);
+            });
+            
+            // Update search input placeholder
+            const searchInput = document.getElementById('searchInput');
+            searchInput.placeholder = searchInput.getAttribute(`data-${preferredLang}-placeholder`);
+            
+            // Update language toggle text
+            document.getElementById('langToggle').textContent = preferredLang === 'en' ? 'EN / 中文' : '中文 / EN';
+            
+            // Initialize mobile menu toggle
+            initMobileMenu();
+            
+            // Initialize tab navigation
+            initTabNavigation();
+            
+            // Initialize search functionality
+            initSearch();
+            
+            // Initialize progress tracking
+            initProgressTracking();
+            
+            // Initialize term card interactions
+            initTermCardInteractions();
+        });
+        
+        // Mobile menu toggle
+        function initMobileMenu() {
+            document.getElementById('mobileMenu').addEventListener('click', function() {
+                const navLinks = document.querySelector('.hidden');
+                navLinks.classList.toggle('hidden');
+                navLinks.classList.toggle('flex');
+                navLinks.classList.toggle('flex-col');
+                navLinks.classList.toggle('absolute');
+                navLinks.classList.toggle('top-16');
+                navLinks.classList.toggle('left-0');
+                navLinks.classList.toggle('w-full');
+                navLinks.classList.toggle('bg-white');
+                navLinks.classList.toggle('shadow-lg');
+                navLinks.classList.toggle('p-4');
+                navLinks.classList.toggle('z-50');
+            });
+        }
+        
+        // Tab navigation
+        function initTabNavigation() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all buttons and contents
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // Add active class to clicked button and corresponding content
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // Animate the tab content
+                    anime({
+                        targets: document.getElementById(`${tabId}-tab`),
+                        opacity: [0, 1],
+                        translateY: [20, 0],
+                        duration: 500,
+                        easing: 'easeOutQuad'
+                    });
+                    
+                    // Reset search when switching tabs
+                    document.getElementById('searchInput').value = '';
+                    resetSearchResults();
+                });
+            });
+        }
+        
+        // Search functionality
+        function initSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                
+                if (searchTerm === '') {
+                    resetSearchResults();
+                    return;
+                }
+                
+                // Get active tab
+                const activeTab = document.querySelector('.tab-content.active').id;
+                
+                if (activeTab === 'terms-tab') {
+                    searchTerms(searchTerm);
+                } else if (activeTab === 'phrases-tab') {
+                    searchPhrases(searchTerm);
+                } else if (activeTab === 'sentences-tab') {
+                    searchSentences(searchTerm);
+                }
+            });
+        }
+        
+        // Search terms
+        function searchTerms(searchTerm) {
+            const termCards = document.querySelectorAll('#terms-grid .term-card');
+            const noResults = document.getElementById('terms-no-results');
+            let resultsFound = false;
+            
+            termCards.forEach(card => {
+                const term = card.getAttribute('data-term').toLowerCase();
+                const translation = card.getAttribute('data-translation').toLowerCase();
+                
+                if (term.includes(searchTerm) || translation.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    resultsFound = true;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            noResults.style.display = resultsFound ? 'none' : 'block';
+        }
+        
+        // Search phrases
+        function searchPhrases(searchTerm) {
+            const phraseRows = document.querySelectorAll('#phrases-table tbody tr');
+            const noResults = document.getElementById('phrases-no-results');
+            let resultsFound = false;
+            
+            phraseRows.forEach(row => {
+                const phrase = row.getAttribute('data-phrase').toLowerCase();
+                const cells = row.querySelectorAll('td');
+                let rowContainsSearchTerm = false;
+                
+                // Check all cells for search term
+                cells.forEach(cell => {
+                    if (cell.textContent.toLowerCase().includes(searchTerm)) {
+                        rowContainsSearchTerm = true;
+                    }
+                });
+                
+                if (phrase.includes(searchTerm) || rowContainsSearchTerm) {
+                    row.style.display = 'table-row';
+                    resultsFound = true;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            noResults.style.display = resultsFound ? 'none' : 'block';
+        }
+        
+        // Search sentences
+        function searchSentences(searchTerm) {
+            const sentenceRows = document.querySelectorAll('#sentences-table tbody tr');
+            const noResults = document.getElementById('sentences-no-results');
+            let resultsFound = false;
+            
+            sentenceRows.forEach(row => {
+                const sentence = row.getAttribute('data-sentence').toLowerCase();
+                const cells = row.querySelectorAll('td');
+                let rowContainsSearchTerm = false;
+                
+                // Check all cells for search term
+                cells.forEach(cell => {
+                    if (cell.textContent.toLowerCase().includes(searchTerm)) {
+                        rowContainsSearchTerm = true;
+                    }
+                });
+                
+                if (sentence.includes(searchTerm) || rowContainsSearchTerm) {
+                    row.style.display = 'table-row';
+                    resultsFound = true;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            noResults.style.display = resultsFound ? 'none' : 'block';
+        }
+        
+        // Reset search results
+        function resetSearchResults() {
+            // Reset terms
+            document.querySelectorAll('#terms-grid .term-card').forEach(card => {
+                card.style.display = 'block';
+            });
+            document.getElementById('terms-no-results').style.display = 'none';
+            
+            // Reset phrases
+            document.querySelectorAll('#phrases-table tbody tr').forEach(row => {
+                row.style.display = 'table-row';
+            });
+            document.getElementById('phrases-no-results').style.display = 'none';
+            
+            // Reset sentences
+            document.querySelectorAll('#sentences-table tbody tr').forEach(row => {
+                row.style.display = 'table-row';
+            });
+            document.getElementById('sentences-no-results').style.display = 'none';
+        }
+        
+        // Progress tracking
+        function initProgressTracking() {
+            // Load progress from localStorage or initialize
+            const progress = JSON.parse(localStorage.getItem('learningProgress')) || {
+                terms: [],
+                phrases: [],
+                sentences: []
+            };
+            
+            // Update progress displays
+            updateProgressDisplay('terms', progress.terms, 20);
+            updateProgressDisplay('phrases', progress.phrases, 10);
+            updateProgressDisplay('sentences', progress.sentences, 5);
+            
+            // Reset progress button
+            document.getElementById('resetProgress').addEventListener('click', function() {
+                if (confirm(document.documentElement.lang === 'en' ? 'Are you sure you want to reset your learning progress?' : '确定要重置学习进度吗？')) {
+                    localStorage.removeItem('learningProgress');
+                    location.reload();
+                }
+            });
+        }
+        
+        // Update progress display
+        function updateProgressDisplay(type, items, total) {
+            const progressBar = document.getElementById(`${type}Progress`);
+            const progressText = document.getElementById(`${type}ProgressText`);
+            const progressPercentage = document.getElementById(`${type}ProgressPercentage`);
+            
+            const percentage = Math.round((items.length / total) * 100);
+            
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `${items.length}/${total} ${type}`;
+            progressPercentage.textContent = `${percentage}%`;
+        }
+        
+        // Term card interactions
+        function initTermCardInteractions() {
+            const termCards = document.querySelectorAll('.term-card');
+            
+            termCards.forEach(card => {
+                card.addEventListener('mouseleave', function() {
+                    // Get progress from localStorage
+                    let progress = JSON.parse(localStorage.getItem('learningProgress')) || {
+                        terms: [],
+                        phrases: [],
+                        sentences: []
+                    };
+                    
+                    const term = this.getAttribute('data-term');
+                    
+                    // Add term to progress if not already there
+                    if (!progress.terms.includes(term)) {
+                        progress.terms.push(term);
+                        localStorage.setItem('learningProgress', JSON.stringify(progress));
+                        
+                        // Update progress display
+                        updateProgressDisplay('terms', progress.terms, 20);
+                    }
+                });
+            });
+            
+            // Table row interactions for phrases and sentences
+            const phraseRows = document.querySelectorAll('#phrases-table tbody tr');
+            phraseRows.forEach(row => {
+                row.addEventListener('click', function() {
+                    // Get progress from localStorage
+                    let progress = JSON.parse(localStorage.getItem('learningProgress')) || {
+                        terms: [],
+                        phrases: [],
+                        sentences: []
+                    };
+                    
+                    const phrase = this.getAttribute('data-phrase');
+                    
+                    // Toggle phrase in progress
+                    const index = progress.phrases.indexOf(phrase);
+                    if (index === -1) {
+                        progress.phrases.push(phrase);
+                        this.classList.add('bg-green-50');
+                    } else {
+                        progress.phrases.splice(index, 1);
+                        this.classList.remove('bg-green-50');
+                    }
+                    
+                    localStorage.setItem('learningProgress', JSON.stringify(progress));
+                    
+                    // Update progress display
+                    updateProgressDisplay('phrases', progress.phrases, 10);
+                });
+            });
+            
+            const sentenceRows = document.querySelectorAll('#sentences-table tbody tr');
+            sentenceRows.forEach(row => {
+                row.addEventListener('click', function() {
+                    // Get progress from localStorage
+                    let progress = JSON.parse(localStorage.getItem('learningProgress')) || {
+                        terms: [],
+                        phrases: [],
+                        sentences: []
+                    };
+                    
+                    const sentence = this.getAttribute('data-sentence');
+                    
+                    // Toggle sentence in progress
+                    const index = progress.sentences.indexOf(sentence);
+                    if (index === -1) {
+                        progress.sentences.push(sentence);
+                        this.classList.add('bg-green-50');
+                    } else {
+                        progress.sentences.splice(index, 1);
+                        this.classList.remove('bg-green-50');
+                    }
+                    
+                    localStorage.setItem('learningProgress', JSON.stringify(progress));
+                    
+                    // Update progress display
+                    updateProgressDisplay('sentences', progress.sentences, 5);
+                });
+            });
+            
+            // Highlight rows that are already in progress
+            const progress = JSON.parse(localStorage.getItem('learningProgress')) || {
+                terms: [],
+                phrases: [],
+                sentences: []
+            };
+            
+            phraseRows.forEach(row => {
+                const phrase = row.getAttribute('data-phrase');
+                if (progress.phrases.includes(phrase)) {
+                    row.classList.add('bg-green-50');
+                }
+            });
+            
+            sentenceRows.forEach(row => {
+                const sentence = row.getAttribute('data-sentence');
+                if (progress.sentences.includes(sentence)) {
+                    row.classList.add('bg-green-50');
+                }
+            });
+        }
+        
+        // Scroll progress indicator
+        window.addEventListener('scroll', function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("scrollProgress").style.width = scrolled + "%";
+        });
+    </script>
+</body>
+</html>

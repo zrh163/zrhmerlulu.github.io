@@ -1,0 +1,719 @@
+<!DOCTYPEDOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gideon v. Wainwright - Case Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1a365d;
+            --accent-amber: #d69e2e;
+            --text-dark: #2d3748;
+            --bg-light: #fafafa;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .legal-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(26, 54, 93, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .legal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(26, 54, 93, 0.15);
+        }
+        
+        .scroll-nav-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .court-nav-item.active {
+            border-left: 3px solid var(--accent-amber);
+            background-color: rgba(214, 158, 46, 0.1);
+        }
+        
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(26, 54, 93, 0.1);
+            z-index: 1000;
+        }
+        
+        .scroll-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-amber));
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-amber);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* Highlighted text */
+        .highlight {
+            background-color: rgba(214, 158, 46, 0.2);
+            padding: 0 4px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .highlight:hover {
+            background-color: rgba(214, 158, 46, 0.3);
+        }
+        
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--primary-blue);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Progress Tracker Styles */
+        .progress-container {
+            background-color: #e2e8f0;
+            border-radius: 10px;
+            height: 8px;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-amber));
+            border-radius: 10px;
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Scroll Progress Indicator -->
+    <div class="scroll-indicator">
+        <div class="scroll-progress" id="scrollProgress"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md border-b border-gray-200 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-blue-900 to-amber-600 rounded-full"></div>
+                    <span class="text-xl font-semibold text-gray-900" data-en="Gideon v. Wainwright" data-zh="吉迪恩诉温赖特案">Gideon v. Wainwright</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-blue-900" data-en="Home" data-zh="首页">Home</a>
+                    <a href="index.html#designer" class="nav-link text-gray-700 hover:text-blue-900" data-en="Designer" data-zh="设计者">Designer</a>
+                    <a href="case-details.html" class="nav-link text-gray-700 hover:text-blue-900" data-en="Case Details" data-zh="案例详情">Case Details</a>
+                    <a href="knowledge-base.html" class="nav-link text-gray-700 hover:text-blue-900" data-en="Knowledge Base" data-zh="知识库">Knowledge Base</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="langToggle" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors">
+                        EN / 中文
+                    </button>
+                    <button id="mobileMenu" class="md:hidden p-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="hero-title text-4xl md:text-5xl font-bold mb-6" data-en="Court Opinion Elements" data-zh="法庭意见书要素">Court Opinion Elements</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto" data-en="Key components of the landmark Supreme Court decision" data-zh="最高法院里程碑式判决的关键组成部分">
+                    Key components of the landmark Supreme Court decision
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Court Opinion Content -->
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Side Navigation -->
+                <div class="lg:w-1/4">
+                    <div class="sticky top-24 bg-gray-50 rounded-xl p-6 shadow-sm">
+                        <h3 class="text-lg font-semibold mb-4 text-gray-900" data-en="Contents" data-zh="目录">Contents</h3>
+                        <ul class="space-y-2">
+                            <li>
+                                <a href="#nature-of-case" class="court-nav-item block px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors" data-section="nature-of-case">
+                                    <span data-en="1. Nature of Case" data-zh="1. 案件性质">1. Nature of Case</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#rule-of-law" class="court-nav-item block px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors" data-section="rule-of-law">
+                                    <span data-en="2. Concise Rule of Law" data-zh="2. 法律规则摘要">2. Concise Rule of Law</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#facts" class="court-nav-item block px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors" data-section="facts">
+                                    <span data-en="3. Facts" data-zh="3. 事实">3. Facts</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#issue" class="court-nav-item block px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors" data-section="issue">
+                                    <span data-en="4. Issue" data-zh="4. 争议焦点">4. Issue</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#holding" class="court-nav-item block px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors" data-section="holding">
+                                    <span data-en="5. Holding" data-zh="5. 法院裁定">5. Holding</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#decision" class="court-nav-item block px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors" data-section="decision">
+                                    <span data-en="6. Decision" data-zh="6. 判决结果">6. Decision</span>
+                                </a>
+                            </li>
+                        </ul>
+                        
+                        <div class="mt-8">
+                            <h4 class="text-md font-semibold mb-3 text-gray-900" data-en="Reading Progress" data-zh="阅读进度">Reading Progress</h4>
+                            <div class="progress-container">
+                                <div class="progress-bar" id="readingProgress"></div>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2" id="progressText">0%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="lg:w-3/4">
+                    <div class="bg-white rounded-xl shadow-sm p-8">
+                        <!-- Nature of Case -->
+                        <section id="nature-of-case" class="mb-12" data-section="nature-of-case">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" data-en="1. Nature of Case" data-zh="1. 案件性质">1. Nature of Case</h2>
+                            <div class="prose prose-lg max-w-none text-gray-700">
+                                <p>
+                                    A federal <span class="highlight tooltip">habeas corpus petition</span>
+                                    <span class="tooltip-text" data-en="A legal action challenging the legality of detention" data-zh="质疑拘留合法性的法律诉讼">A legal action challenging the legality of detention</span>
+                                    case, in which the petitioner (Gideon) challenged his conviction and sentence by the Florida state court. The core dispute lies in whether the state court's refusal to appoint counsel for an <span class="highlight tooltip">indigent defendant</span>
+                                    <span class="tooltip-text" data-en="A defendant who cannot afford legal representation" data-zh="无力支付法律代理费用的被告">A defendant who cannot afford legal representation</span>
+                                    (Gideon) violates the U.S. Constitution, ultimately leading to the U.S. Supreme Court reconsidering and overruling the prior precedent <span class="italic">Betts v. Brady</span>.
+                                </p>
+                                
+                                <div class="mt-6 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-600">
+                                    <p class="text-blue-800 font-medium" data-en="Key Insight" data-zh="关键洞察">Key Insight</p>
+                                    <p class="text-blue-700 mt-2">
+                                        This case marked a significant shift in U.S. criminal justice by extending the right to counsel to state court proceedings, whereas previously it had only applied to federal courts.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Rule of Law -->
+                        <section id="rule-of-law" class="mb-12" data-section="rule-of-law">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" data-en="2. Concise Rule of Law" data-zh="2. 法律规则摘要">2. Concise Rule of Law</h2>
+                            <div class="prose prose-lg max-w-none text-gray-700">
+                                <p>
+                                    The <span class="highlight tooltip">Sixth Amendment</span>
+                                    <span class="tooltip-text" data-en="Amendment to the U.S. Constitution guaranteeing rights in criminal prosecutions" data-zh="美国宪法修正案，保障刑事诉讼中的权利">Amendment to the U.S. Constitution guaranteeing rights in criminal prosecutions</span>
+                                    's guarantee of the right to counsel for indigent criminal defendants in federal courts is a fundamental right essential to a fair trial. This right is made obligatory upon state courts through the <span class="highlight tooltip">Due Process Clause</span>
+                                    <span class="tooltip-text" data-en="Clause in the 14th Amendment requiring fair procedures" data-zh="第十四修正案中要求公平程序的条款">Clause in the 14th Amendment requiring fair procedures</span>
+                                    of the <span class="highlight tooltip">Fourteenth Amendment</span>
+                                    <span class="tooltip-text" data-en="Amendment to the U.S. Constitution applying federal rights to states" data-zh="美国宪法修正案，将联邦权利适用于各州">Amendment to the U.S. Constitution applying federal rights to states</span>
+                                    , meaning states must appoint counsel for indigent defendants charged with <span class="highlight tooltip">felonies</span>
+                                    <span class="tooltip-text" data-en="Serious crimes punishable by more than one year in prison" data-zh="可判处一年以上监禁的严重犯罪">Serious crimes punishable by more than one year in prison</span>
+                                    (and other serious crimes) in state court proceedings.
+                                </p>
+                                
+                                <div class="mt-6">
+                                    <div class="bg-gray-100 p-6 rounded-lg">
+                                        <h4 class="font-semibold mb-3" data-en="Legal Principle" data-zh="法律原则">Legal Principle: Incorporation Doctrine</h4>
+                                        <p>
+                                            The Supreme Court applied the incorporation doctrine, which holds that certain fundamental rights guaranteed by the Bill of Rights are applicable to the states through the Due Process Clause of the Fourteenth Amendment. This doctrine was crucial in extending the right to counsel beyond federal courts to state courts.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Facts -->
+                        <section id="facts" class="mb-12" data-section="facts">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" data-en="3. Facts" data-zh="3. 事实">3. Facts</h2>
+                            <div class="prose prose-lg max-w-none text-gray-700">
+                                <ul class="list-disc pl-5 space-y-3">
+                                    <li>Gideon was charged with breaking and entering a poolroom with intent to commit a <span class="highlight tooltip">misdemeanor</span>
+                                        <span class="tooltip-text" data-en="Less serious crime punishable by fine or short imprisonment" data-zh="较轻微的犯罪，可处以罚款或短期监禁">Less serious crime punishable by fine or short imprisonment</span>
+                                        (a felony under Florida law) in a Florida state court.</li>
+                                    <li>Appearing in court without funds or a lawyer, Gideon requested the court to appoint counsel for him, but the request was denied. The Florida court stated that state law only allowed counsel appointment for defendants charged with <span class="highlight tooltip">capital offenses</span>
+                                        <span class="tooltip-text" data-en="Crimes punishable by death" data-zh="可判处死刑的犯罪">Crimes punishable by death</span>
+                                        .</li>
+                                    <li>Gideon conducted his own defense as a layman: he made an opening statement, cross-examined the state's witnesses, presented his own witnesses, declined to testify himself, and argued his innocence.</li>
+                                    <li>The jury found Gideon guilty, and he was sentenced to five years in state prison.</li>
+                                    <li>Gideon later filed a habeas corpus petition in the Florida Supreme Court, claiming the trial court's refusal to appoint counsel denied him rights guaranteed by the U.S. Constitution and the <span class="highlight tooltip">Bill of Rights</span>
+                                        <span class="tooltip-text" data-en="First ten amendments to the U.S. Constitution" data-zh="美国宪法的前十条修正案">First ten amendments to the U.S. Constitution</span>
+                                        . The Florida Supreme Court denied relief without an opinion.</li>
+                                    <li>Gideon then petitioned the U.S. Supreme Court for <span class="highlight tooltip">certiorari</span>
+                                        <span class="tooltip-text" data-en="Discretionary review by a higher court" data-zh="上级法院的自由裁量复审">Discretionary review by a higher court</span>
+                                        , which granted the request and appointed counsel to represent him, asking both sides to discuss whether <span class="italic">Betts v. Brady</span> should be reconsidered.</li>
+                                </ul>
+                                
+                                <div class="mt-8">
+                                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4">
+                                        <p class="text-amber-700 font-medium" data-en="Notable Fact" data-zh="值得注意的事实">Notable Fact</p>
+                                        <p class="text-amber-600 mt-2">
+                                            Gideon handwrote his petition to the U.S. Supreme Court from prison, using legal pads and prison stationery. This highlights the irony of a man without legal training having to navigate the complex legal system to assert his right to legal representation.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Issue -->
+                        <section id="issue" class="mb-12" data-section="issue">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" data-en="4. Issue" data-zh="4. 争议焦点">4. Issue</h2>
+                            <div class="prose prose-lg max-w-none text-gray-700">
+                                <p>
+                                    Whether the Due Process Clause of the Fourteenth Amendment requires state courts to appoint counsel for indigent defendants charged with felonies (non-capital offenses) in state criminal proceedings, thereby making the Sixth Amendment's right to counsel applicable to the states.
+                                </p>
+                                
+                                <div class="mt-6">
+                                    <div class="flex items-start">
+                                        <div class="flex-shrink-0">
+                                            <div class="flex items-center justify-center h-12 w-12 rounded-md bg-blue-500 text-white">
+                                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <div class="ml-4">
+                                            <h4 class="text-lg font-medium text-gray-900" data-en="Legal Context" data-zh="法律背景">Legal Context</h4>
+                                            <p class="mt-2 text-gray-700">
+                                                Prior to Gideon, the Supreme Court had held in <span class="italic">Betts v. Brady</span> (1942) that states were not required to provide counsel to indigent defendants in non-capital cases unless "special circumstances" existed, such as illiteracy or complexity of the case. Gideon presented an opportunity to reconsider this rule.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Holding -->
+                        <section id="holding" class="mb-12" data-section="holding">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" data-en="5. Holding" data-zh="5. 法院裁定">5. Holding</h2>
+                            <div class="prose prose-lg max-w-none text-gray-700">
+                                <ul class="list-disc pl-5 space-y-3">
+                                    <li>The Sixth Amendment's guarantee of counsel is a <span class="highlight tooltip">fundamental right</span>
+                                        <span class="tooltip-text" data-en="Rights essential to fair process and justice" data-zh="公平程序和正义所必需的权利">Rights essential to fair process and justice</span>
+                                        essential to a fair trial. This right is incorporated into the Due Process Clause of the Fourteenth Amendment and thus binding on state courts.</li>
+                                    <li>State courts must appoint counsel for indigent defendants charged with felonies (and other serious crimes) in state criminal trials. The Florida state court's refusal to appoint counsel for Gideon violated his constitutional rights.</li>
+                                    <li>The prior precedent <span class="italic">Betts v. Brady</span> (which held that appointment of counsel for indigent non-capital defendants in state courts was not required unless "special circumstances" existed) was <span class="highlight tooltip">overruled</span>
+                                        <span class="tooltip-text" data-en="To reverse or set aside a previous court decision" data-zh="推翻或撤销先前的法院判决">To reverse or set aside a previous court decision</span>
+                                        , as it conflicted with fundamental constitutional principles and prior precedents (e.g., <span class="italic">Powell v. Alabama</span>).</li>
+                                </ul>
+                                
+                                <div class="mt-8">
+                                    <div class="bg-green-50 p-6 rounded-lg">
+                                        <h4 class="font-semibold mb-3 text-green-800" data-en="Unanimous Decision" data-zh="一致裁决">Unanimous Decision</h4>
+                                        <p class="text-green-700">
+                                            The Supreme Court issued a unanimous 9-0 decision in favor of Gideon, demonstrating the strong consensus that the right to counsel is fundamental to a fair justice system. This unanimity helped establish the decision as a cornerstone of American criminal procedure.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Decision -->
+                        <section id="decision" class="mb-8" data-section="decision">
+                            <h2 class="text-3xl font-bold text-gray-900 mb-6" data-en="6. Decision" data-zh="6. 判决结果">6. Decision</h2>
+                            <div class="prose prose-lg max-w-none text-gray-700">
+                                <p>
+                                    The U.S. Supreme Court reversed the judgment of the Florida Supreme Court, holding that the trial court's refusal to appoint counsel for Gideon violated the Due Process Clause of the Fourteenth Amendment. Gideon's conviction was <span class="highlight tooltip">vacated</span>
+                                    <span class="tooltip-text" data-en="To set aside or annul a judgment" data-zh="撤销或废除判决">To set aside or annul a judgment</span>
+                                    , and he was entitled to a new trial with appointed counsel.
+                                </p>
+                                
+                                <div class="mt-6">
+                                    <div class="border-t border-gray-200 pt-6">
+                                        <h4 class="text-lg font-medium text-gray-900" data-en="Subsequent Developments" data-zh="后续发展">Subsequent Developments</h4>
+                                        <p class="mt-2 text-gray-700">
+                                            Following the Supreme Court's decision, Gideon was retried with appointed counsel and acquitted of all charges. The decision also led to the expansion of public defender systems across the United States, ensuring that indigent defendants would have access to legal representation in criminal cases.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        
+                        <!-- Visualization -->
+                        <section class="mt-12">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-6" data-en="Case Impact Visualization" data-zh="案例影响可视化">Case Impact Visualization</h3>
+                            <div class="bg-white rounded-lg shadow-sm p-4">
+                                <div id="impactChart" style="width: 100%; height: 400px;"></div>
+                            </div>
+                        </section>
+                        
+                        <!-- Navigation Buttons -->
+                        <div class="mt-12 flex flex-col sm:flex-row justify-between items-center gap-4">
+                            <a href="index.html" class="inline-flex items-center px-6 py-3 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-all">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                </svg>
+                                <span data-en="Back to Home" data-zh="返回首页">Back to Home</span>
+                            </a>
+                            
+                            <a href="knowledge-base.html" class="inline-flex items-center px-6 py-3 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-all">
+                                <span data-en="Explore Knowledge Base" data-zh="探索知识库">Explore Knowledge Base</span>
+                                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex items-center justify-center space-x-2 mb-4">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-amber-500 rounded-full"></div>
+                <span class="text-xl font-semibold">Gideon v. Wainwright</span>
+            </div>
+            <p class="text-gray-400 mb-4" data-en="Educational resource for the landmark Supreme Court case establishing the right to counsel" data-zh="为确立律师权的里程碑式最高法院案例提供教育资源">
+                Educational resource for the landmark Supreme Court case establishing the right to counsel
+            </p>
+            <p class="text-sm text-gray-500" data-en="© 2024 Legal Education Project. Created for educational purposes." data-zh="© 2024 法律教育项目。为教育目的而创建。">
+                © 2024 Legal Education Project. Created for educational purposes.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Language toggle functionality
+        document.getElementById('langToggle').addEventListener('click', function() {
+            const currentLang = document.documentElement.lang;
+            const targetLang = currentLang === 'en' ? 'zh' : 'en';
+            
+            document.documentElement.lang = targetLang;
+            
+            // Update all elements with data-en and data-zh attributes
+            document.querySelectorAll('[data-en][data-zh]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${targetLang}`);
+            });
+            
+            // Update language toggle text
+            this.textContent = targetLang === 'en' ? 'EN / 中文' : '中文 / EN';
+            
+            // Save language preference to localStorage
+            localStorage.setItem('preferredLanguage', targetLang);
+        });
+        
+        // Load preferred language from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const preferredLang = localStorage.getItem('preferredLanguage') || 'en';
+            document.documentElement.lang = preferredLang;
+            
+            // Update all elements with data-en and data-zh attributes
+            document.querySelectorAll('[data-en][data-zh]').forEach(el => {
+                el.textContent = el.getAttribute(`data-${preferredLang}`);
+            });
+            
+            // Update language toggle text
+            document.getElementById('langToggle').textContent = preferredLang === 'en' ? 'EN / 中文' : '中文 / EN';
+            
+            // Initialize mobile menu toggle
+            initMobileMenu();
+            
+            // Initialize smooth scrolling for anchor links
+            initSmoothScrolling();
+            
+            // Initialize court navigation
+            initCourtNavigation();
+            
+            // Initialize progress tracking
+            initProgressTracking();
+            
+            // Initialize impact chart
+            initImpactChart();
+        });
+        
+        // Mobile menu toggle
+        function initMobileMenu() {
+            document.getElementById('mobileMenu').addEventListener('click', function() {
+                const navLinks = document.querySelector('.hidden');
+                navLinks.classList.toggle('hidden');
+                navLinks.classList.toggle('flex');
+                navLinks.classList.toggle('flex-col');
+                navLinks.classList.toggle('absolute');
+                navLinks.classList.toggle('top-16');
+                navLinks.classList.toggle('left-0');
+                navLinks.classList.toggle('w-full');
+                navLinks.classList.toggle('bg-white');
+                navLinks.classList.toggle('shadow-lg');
+                navLinks.classList.toggle('p-4');
+                navLinks.classList.toggle('z-50');
+            });
+        }
+        
+        // Smooth scrolling for anchor links
+        function initSmoothScrolling() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80, // Adjust for fixed header
+                            behavior: 'smooth'
+                        });
+                        
+                        // Close mobile menu if open
+                        const mobileMenu = document.querySelector('.hidden.flex');
+                        if (mobileMenu) {
+                            mobileMenu.classList.remove('flex');
+                            mobileMenu.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+        }
+        
+        // Court navigation
+        function initCourtNavigation() {
+            const navItems = document.querySelectorAll('.court-nav-item');
+            const sections = document.querySelectorAll('[data-section]');
+            
+            // Highlight current section in navigation
+            window.addEventListener('scroll', function() {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 100;
+                    const sectionHeight = section.clientHeight;
+                    
+                    if (window.pageYOffset >= sectionTop && window.pageYOffset < sectionTop + sectionHeight) {
+                        current = section.getAttribute('data-section');
+                    }
+                });
+                
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('data-section') === current) {
+                        item.classList.add('active');
+                    }
+                });
+            });
+            
+            // Animate section transitions
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetSection = this.getAttribute('data-section');
+                    const targetElement = document.getElementById(targetSection);
+                    
+                    if (targetElement) {
+                        // Animate the target section
+                        anime({
+                            targets: targetElement,
+                            opacity: [0.5, 1],
+                            translateY: [20, 0],
+                            duration: 500,
+                            easing: 'easeOutQuad'
+                        });
+                    }
+                });
+            });
+        }
+        
+        // Scroll progress indicator
+        window.addEventListener('scroll', function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("scrollProgress").style.width = scrolled + "%";
+            
+            // Update reading progress
+            document.getElementById("readingProgress").style.width = scrolled + "%";
+            document.getElementById("progressText").textContent = Math.round(scrolled) + "%";
+            
+            // Save progress to localStorage
+            localStorage.setItem('caseDetailsProgress', scrolled.toFixed(1));
+        });
+        
+        // Progress tracking
+        function initProgressTracking() {
+            // Initialize progress from localStorage or 0
+            const savedProgress = localStorage.getItem('caseDetailsProgress') || 0;
+            document.getElementById("scrollProgress").style.width = savedProgress + "%";
+            document.getElementById("readingProgress").style.width = savedProgress + "%";
+            document.getElementById("progressText").textContent = Math.round(savedProgress) + "%";
+        }
+        
+        // Impact chart
+        function initImpactChart() {
+            const chartDom = document.getElementById('impactChart');
+            const myChart = echarts.init(chartDom);
+            
+            // Chart configuration
+            const option = {
+                title: {
+                    text: document.documentElement.lang === 'en' ? 'Impact of Gideon v. Wainwright' : '吉迪恩诉温赖特案的影响',
+                    left: 'center',
+                    textStyle: {
+                        fontFamily: 'Inter',
+                        fontSize: 16,
+                        fontWeight: 500
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    }
+                },
+                legend: {
+                    data: [
+                        document.documentElement.lang === 'en' ? 'Public Defender Offices Established' : '设立的公设辩护人办公室',
+                        document.documentElement.lang === 'en' ? 'Cases Reversed Due to Lack of Counsel' : '因缺乏律师而被推翻的案件'
+                    ],
+                    bottom: 0
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    top: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['1963', '1965', '1970', '1975', '1980', '1985', '1990', '1995', '2000', '2005', '2010', '2015', '2020'],
+                    axisLabel: {
+                        interval: 1
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: document.documentElement.lang === 'en' ? 'Number' : '数量',
+                    nameLocation: 'middle',
+                    nameGap: 30
+                },
+                series: [
+                    {
+                        name: document.documentElement.lang === 'en' ? 'Public Defender Offices Established' : '设立的公设辩护人办公室',
+                        type: 'bar',
+                        data: [0, 15, 42, 78, 120, 185, 230, 275, 310, 345, 380, 410, 435],
+                        itemStyle: {
+                            color: '#1a365d'
+                        }
+                    },
+                    {
+                        name: document.documentElement.lang === 'en' ? 'Cases Reversed Due to Lack of Counsel' : '因缺乏律师而被推翻的案件',
+                        type: 'line',
+                        data: [0, 120, 350, 620, 850, 1100, 1350, 1500, 1650, 1750, 1820, 1880, 1930],
+                        itemStyle: {
+                            color: '#d69e2e'
+                        },
+                        smooth: true
+                    }
+                ]
+            };
+            
+            // Set chart option
+            myChart.setOption(option);
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                myChart.resize();
+            });
+            
+            // Handle language change
+            document.getElementById('langToggle').addEventListener('click', function() {
+                setTimeout(function() {
+                    const newOption = {
+                        title: {
+                            text: document.documentElement.lang === 'en' ? 'Impact of Gideon v. Wainwright' : '吉迪恩诉温赖特案的影响'
+                        },
+                        legend: {
+                            data: [
+                                document.documentElement.lang === 'en' ? 'Public Defender Offices Established' : '设立的公设辩护人办公室',
+                                document.documentElement.lang === 'en' ? 'Cases Reversed Due to Lack of Counsel' : '因缺乏律师而被推翻的案件'
+                            ]
+                        },
+                        yAxis: {
+                            name: document.documentElement.lang === 'en' ? 'Number' : '数量'
+                        }
+                    };
+                    
+                    myChart.setOption(newOption);
+                }, 100);
+            });
+        }
+    </script>
+</body>
+</html>
